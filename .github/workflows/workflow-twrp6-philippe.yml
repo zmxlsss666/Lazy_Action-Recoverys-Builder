@@ -27,7 +27,8 @@ jobs:
           apt-get install -y --no-install-recommends \
             ca-certificates git curl python python3 zip unzip lzma xz-utils bc \
             gperf build-essential gcc-multilib g++-multilib lib32z1-dev lib32ncurses-dev \
-            libc6-dev libxml2 libxml2-utils xsltproc zlib1g-dev libncurses5 openjdk-8-jdk
+            libc6-dev libxml2 libxml2-utils xsltproc zlib1g-dev libncurses5 openjdk-8-jdk \
+            schedtool bison flex libssl-dev
           ln -sf /usr/bin/python2 /usr/bin/python
 
       - name: Install repo
