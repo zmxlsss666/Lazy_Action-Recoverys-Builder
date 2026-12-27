@@ -48,7 +48,8 @@ jobs:
         run: |
           cd /workspace
           repo sync -j$(nproc) --force-sync
-          rm -rf .repo
+          rm -rf .repo/project-objects .repo/projects
+          mkdir -p .repo/local_manifests
           find . -type d -name .git -prune -exec rm -rf {} +
           df -h / /workspace || true
 
