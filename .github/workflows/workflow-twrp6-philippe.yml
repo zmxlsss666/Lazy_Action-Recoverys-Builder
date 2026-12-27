@@ -68,6 +68,8 @@ jobs:
           cd /workspace
           grep -rlI -- '-Werror' --exclude-dir=out --exclude-dir=.repo . 2>/dev/null | xargs -r sed -i -E 's/-Werror(=[^ ]+)?//g' || true
           grep -rnI 'Werror' --exclude-dir=out build/core | head -5 || true
+          sed -i 's|filelist="\$\$filelist \$\$ldir/\$\$f"|filelist="\$\$filelist \$\$f"|' build/core/definitions.mk || true
+          grep -n 'filelist=' build/core/definitions.mk | head -5 || true
 
       - name: Build TWRP
         run: |
