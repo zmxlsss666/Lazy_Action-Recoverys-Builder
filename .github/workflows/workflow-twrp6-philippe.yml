@@ -100,7 +100,7 @@ jobs:
                   '$(hide) ldir=$(PRIVATE_INTERMEDIATES_DIR)/WHOLE/$(basename $(notdir $(1)))_objs;\\\n'
                   '    rm -rf $$ldir; \\\n'
                   '    mkdir -p $$ldir; \\\n'
-                  '    ( cd $$ldir && $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_AR) x $(1) ) || true; \\\n'
+                  '    ( cd $$ldir && $(abspath $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_AR)) x $(1) ) || true; \\\n'
                   '    filelist=`find $$ldir -name "*.o"`; \\\n'
                   '    $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_AR) $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_GLOBAL_ARFLAGS) $(PRIVATE_ARFLAGS) $@ $$filelist\n'
                   'endef\n'
