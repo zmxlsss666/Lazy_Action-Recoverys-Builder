@@ -66,7 +66,7 @@ jobs:
       - name: Relax -Werror for modern host gcc
         run: |
           cd /workspace
-          grep -rlI -- '-Werror' --exclude-dir=out --exclude-dir=.repo . 2>/dev/null | xargs -r sed -i -E 's/-Werror(=[^ ]+)?//g'
+          grep -rlI -- '-Werror' --exclude-dir=out --exclude-dir=.repo . 2>/dev/null | xargs -r sed -i -E 's/-Werror(=[^ ]+)?//g' || true
           grep -rnI 'Werror' --exclude-dir=out build/core | head -5 || true
 
       - name: Build TWRP
