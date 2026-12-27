@@ -85,6 +85,30 @@ jobs:
           echo '===================='
           grep -n -A 25 '_extract-and-include-single-target-whole-static-lib' build/core/definitions.mk | head -40
 
+      - name: Rewrite whole-static-lib extraction to use ar x
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'build/core/definitions.mk'
+          s = open(p).read()
+          for pre in ('HOST', 'TARGET'):
+              pat = re.compile(r'define _extract-and-include-single-%s-whole-static-lib.*?\nendef\n' % pre.lower(), re.S)
+              body = (
+                  'define _extract-and-include-single-%s-whole-static-lib\n'
+                  '@echo "preparing StaticLib: $(PRIVATE_MODULE) [including $(1)]"\n'
+                  '$(hide) ldir=$(PRIVATE_INTERMEDIATES_DIR)/WHOLE/$(basename $(notdir $(1)))_objs;\\\n'
+                  '    rm -rf $$ldir; \\\n'
+                  '    mkdir -p $$ldir; \\\n'
+                  '    ( cd $$ldir && $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_AR) x $(1) ) || true; \\\n'
+                  '    filelist=`find $$ldir -name "*.o"`; \\\n'
+                  '    $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_AR) $($(PRIVATE_2ND_ARCH_VAR_PREFIX)%s_GLOBAL_ARFLAGS) $(PRIVATE_ARFLAGS) $@ $$filelist\n'
+                  'endef\n'
+              ) % (pre.lower(), pre, pre, pre)
+              s, n = pat.subn(lambda m: body, s, count=1)
+              print(pre, n)
+          open(p, 'w').write(s)
+          PY
+          awk '/define _extract-and-include-single-host-whole-static-lib/,/^endef/' build/core/definitions.mk
       - name: Build TWRP
         run: |
           cd /workspace
