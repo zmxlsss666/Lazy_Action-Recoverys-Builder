@@ -71,6 +71,13 @@ jobs:
           sed -i 's|filelist="\$\$filelist \$\$ldir/\$\$f"|filelist="\$\$filelist \$\$f"|' build/core/definitions.mk || true
           grep -n 'filelist=' build/core/definitions.mk | head -5 || true
 
+      - name: Debug whole-static-lib definitions
+        run: |
+          cd /workspace
+          grep -n -A 25 '_extract-and-include-single-host-whole-static-lib' build/core/definitions.mk | head -40
+          echo '===================='
+          grep -n -A 25 '_extract-and-include-single-target-whole-static-lib' build/core/definitions.mk | head -40
+
       - name: Build TWRP
         run: |
           cd /workspace
