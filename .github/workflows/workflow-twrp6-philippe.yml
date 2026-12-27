@@ -69,6 +69,7 @@ jobs:
           grep -rnI 'Werror' --exclude-dir=out build/core | head -5 || true
           sed -i 's|> \$\$ldir/\$\$f;|> $$ldir/$$(basename $$f);|' build/core/definitions.mk
           sed -i 's|filelist="\$\$filelist \$\$ldir/\$\$f";|filelist="$$filelist $$ldir/$$(basename $$f)";|' build/core/definitions.mk
+          sed -i 's|) p $(1) \$\$f >|) p $(1) $$(basename $$f) >|' build/core/definitions.mk
           grep -n "basename \$\$f" build/core/definitions.mk | head -10 || true
           grep -n 'filelist=' build/core/definitions.mk | head -5 || true
           echo '===== FUNCTION DUMP ====='
