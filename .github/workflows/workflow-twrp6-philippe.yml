@@ -87,6 +87,7 @@ jobs:
 
       - name: Rewrite whole-static-lib extraction to use ar x
         run: |
+          cd /workspace
           python3 - <<'PY'
           import re
           p = 'build/core/definitions.mk'
