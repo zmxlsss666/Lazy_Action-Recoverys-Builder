@@ -11,6 +11,10 @@ on:
         description: 'DEVICE_TREE_BRANCH'
         required: true
         default: 'twrp-6.0'
+      MANIFEST_BRANCH:
+        description: 'MANIFEST_BRANCH (twrp-5.1 / twrp-6.0)'
+        required: true
+        default: 'twrp-5.1'
 
 jobs:
   build:
@@ -43,7 +47,7 @@ jobs:
           cd /workspace
           git config --global user.name "builder"
           git config --global user.email "builder@example.com"
-          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b twrp-6.0
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b ${{ github.event.inputs.MANIFEST_BRANCH }}
 
       - name: Repo sync
         run: |
