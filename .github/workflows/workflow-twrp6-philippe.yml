@@ -1,0 +1,73 @@
+name: TWRP 6.0 (twrp-6.0) - philippe SM-G9198
+
+on:
+  workflow_dispatch:
+    inputs:
+      DEVICE_TREE_URL:
+        description: 'DEVICE_TREE_URL'
+        required: true
+        default: 'https://github.com/zmxlsss666/g9198'
+      DEVICE_TREE_BRANCH:
+        description: 'DEVICE_TREE_BRANCH'
+        required: true
+        default: 'twrp-6.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    steps:
+      - name: Install deps
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl python python3 zip unzip lzma xz-utils bc \
+            gperf build-essential gcc-multilib g++-multilib lib32z1-dev lib32ncurses-dev \
+            libc6-dev libxml2 libxml2-utils xsltproc zlib1g-dev libncurses5 openjdk-8-jdk
+          ln -sf /usr/bin/python2 /usr/bin/python
+
+      - name: Install repo
+        run: |
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > /usr/bin/repo
+          chmod +x /usr/bin/repo
+          git config --global color.ui false
+
+      - name: Repo init
+        run: |
+          mkdir -p /workspace
+          cd /workspace
+          git config --global user.name "builder"
+          git config --global user.email "builder@example.com"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b twrp-6.0
+
+      - name: Repo sync
+        run: |
+          cd /workspace
+          repo sync -j$(nproc) --force-sync
+          rm -rf .repo
+          find . -type d -name .git -prune -exec rm -rf {} +
+          df -h / /workspace || true
+
+      - name: Clone device tree
+        run: |
+          cd /workspace
+          git clone ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} device/samsung/philippe
+
+      - name: Build TWRP
+        run: |
+          cd /workspace
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          lunch omni_philippe-eng
+          mka -j$(nproc) recoveryimage
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: philippe-twrp6-recovery
+          path: |
+            /workspace/out/target/product/philippe/recovery.img
+            /workspace/out/target/product/philippe/*.img
+          if-no-files-found: warn
